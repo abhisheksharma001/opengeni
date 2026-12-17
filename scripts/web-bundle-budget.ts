@@ -117,9 +117,16 @@ export type PageGraph = Readonly<{
  * raw (0.9 KB gzip) to the first load and sign-in page and about 2.7 KB raw
  * (0.8 KB gzip) to each of those Console pages, with no new files; the chat
  * pages stay inside their headroom.
+ * The first load, sign-in page and Console API keys page were measured again
+ * on 17 Dec 2026, when Stop, End call and dictation's Done stopped looking
+ * alike in the composer. The new composer and call strings join the shared
+ * message catalog, and the stop control's optional confirmation field joins
+ * the contracts. Against main then that adds about 3.0 KB raw (0.65 KB gzip)
+ * to each of those pages, with no new files; the other pages stay inside
+ * their headroom.
  */
 export const PAGE_GRAPHS: readonly PageGraph[] = [
-  { name: "first load", routes: [], measured: { raw: 2_375_185, gzip: 634_041, files: 54 } },
+  { name: "first load", routes: [], measured: { raw: 2_401_573, gzip: 637_901, files: 54 } },
   {
     name: "chat opened directly",
     routes: ["src/routes/workspace.tsx", "src/routes/session-route.tsx"],
@@ -137,7 +144,7 @@ export const PAGE_GRAPHS: readonly PageGraph[] = [
   {
     name: "sign-in page",
     routes: ["src/components/signed-out-page.tsx"],
-    measured: { raw: 2_399_449, gzip: 643_945, files: 61 },
+    measured: { raw: 2_426_000, gzip: 647_817, files: 61 },
   },
   {
     name: "Console opened directly",
@@ -147,7 +154,7 @@ export const PAGE_GRAPHS: readonly PageGraph[] = [
   {
     name: "Console API keys opened directly",
     routes: ["src/routes/console/shell.tsx", "src/routes/console/api-keys.tsx"],
-    measured: { raw: 2_789_810, gzip: 776_306, files: 83 },
+    measured: { raw: 2_818_249, gzip: 780_359, files: 84 },
   },
   {
     name: "Console session opened directly",
