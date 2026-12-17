@@ -145,7 +145,7 @@ describe("native composer voice-input browser acceptance", () => {
     await page.goto(`${baseUrl}/transcription.html?theme=light`, { waitUntil: "networkidle" });
     const textarea = page.getByRole("textbox", { name: "Message the agent" });
     await page.getByRole("button", { name: "Start voice input" }).click();
-    await page.getByRole("button", { name: "Stop and transcribe" }).click();
+    await page.getByRole("button", { name: "Done, add to message" }).click();
     await page.waitForFunction(
       () =>
         document.querySelector<HTMLTextAreaElement>("textarea")?.value ===
@@ -179,14 +179,14 @@ describe("native composer voice-input browser acceptance", () => {
     });
 
     await page.getByRole("button", { name: "Start voice input" }).click();
-    const stop = page.getByRole("button", { name: "Stop and transcribe" });
+    const stop = page.getByRole("button", { name: "Done, add to message" });
     const cancel = page.getByRole("button", { name: "Discard dictation" });
     await stop.waitFor();
 
     const audit = await page.locator(".og-composer-footer").evaluate((footer) => {
       const button = (label: string) =>
         footer.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
-      const stopButton = button("Stop and transcribe");
+      const stopButton = button("Done, add to message");
       const cancelButton = button("Discard dictation");
       const stopRect = stopButton?.getBoundingClientRect();
       const cancelRect = cancelButton?.getBoundingClientRect();
@@ -262,7 +262,7 @@ describe("native composer voice-input browser acceptance", () => {
       waitUntil: "networkidle",
     });
     await page.getByRole("button", { name: "Start voice input" }).click();
-    await page.getByRole("button", { name: "Stop and transcribe" }).waitFor();
+    await page.getByRole("button", { name: "Done, add to message" }).waitFor();
     // Longer than an accidental start: Escape keeps the dictation, which is
     // heard and held for an explicit insert.
     await page.waitForTimeout(3_500);
@@ -357,7 +357,7 @@ describe("native composer voice-input browser acceptance", () => {
       waitUntil: "networkidle",
     });
     await hanging.getByRole("button", { name: "Start voice input" }).click();
-    await hanging.getByRole("button", { name: "Stop and transcribe" }).click();
+    await hanging.getByRole("button", { name: "Done, add to message" }).click();
     await hanging.waitForFunction(
       () => document.documentElement.dataset.transcriptionUpload === "started",
     );
@@ -379,11 +379,11 @@ describe("native composer voice-input browser acceptance", () => {
     const page = await context.newPage();
     await page.goto(`${baseUrl}/transcription.html?theme=dark`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Start voice input" }).click();
-    await page.getByRole("button", { name: "Stop and transcribe" }).waitFor();
+    await page.getByRole("button", { name: "Done, add to message" }).waitFor();
     // Recording chrome uses stop/cancel icons, not a spinner; assert no forced spin remains.
     const animationName = await page
       .locator(
-        '[data-transcription-status="recording"] button[aria-label="Stop and transcribe"] svg',
+        '[data-transcription-status="recording"] button[aria-label="Done, add to message"] svg',
       )
       .evaluate((element) => getComputedStyle(element).animationName);
     expect(animationName === "none" || animationName === "").toBe(true);

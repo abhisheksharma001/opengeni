@@ -3851,6 +3851,9 @@ function SessionChatPane(props: {
     ...(props.initialDraft ? { initialDraft: props.initialDraft } : {}),
     // The console always offers the other choice beside Send.
     offerQueue: true,
+    // The console shows sub-chats and commands, so a Stop that would also
+    // end them says how many and asks first.
+    confirmStopBeyondReply: true,
     // Send and Steer are acknowledged locally: the message leaves the box
     // when it is shown. Clear only resources captured in that immutable
     // operation; later additions belong to the next draft, while retry keeps

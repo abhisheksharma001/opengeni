@@ -1001,16 +1001,18 @@ describe("useVoiceInput: one request", () => {
 });
 
 describe("composer dictation", () => {
-  test("the mic stop transcribes into the draft and never sends", async () => {
+  test("Done puts the dictation in the box, never sends, and says it is not sent yet", async () => {
     const server = new FakeServer();
     server.heard = "from mic";
     const { platform } = fakePlatform(server);
     const sends: string[] = [];
     let draft = "";
+    let edit!: (value: string) => void;
 
     function Harness() {
       const [value, setValue] = useState("");
       draft = value;
+      edit = setValue;
       return (
         <ChatComposer
           composer={composerState(value, setValue, sends)}
@@ -1035,15 +1037,26 @@ describe("composer dictation", () => {
     });
     expect(mounted.container.querySelector("[data-voice-waveform]")).toBeTruthy();
     expect(mounted.container.querySelector("[aria-label='Discard dictation']")).toBeTruthy();
+    // Finishing reads as Done with a check, never as a Stop square.
+    const done = mounted.container.querySelector<HTMLButtonElement>(
+      "[aria-label='Done, add to message']",
+    );
+    expect(done?.textContent).toBe("Done");
+    expect(done?.querySelector("svg.lucide-check")).not.toBeNull();
+    expect(done?.querySelector("svg.lucide-square")).toBeNull();
     await act(async () => {
-      mounted?.container
-        .querySelector<HTMLButtonElement>("[aria-label='Stop and transcribe']")
-        ?.click();
+      done?.click();
       await settle();
     });
     await waitFor(() => draft === "from mic");
     expect(draft).toBe("from mic");
     expect(sends).toHaveLength(0);
+    const notSent = () => mounted?.container.querySelector("[data-testid='dictation-not-sent']");
+    await waitFor(() => notSent() != null);
+    expect(notSent()?.textContent).toBe("Not sent yet");
+    // Editing the text makes it the person's own draft again: the hint goes.
+    await act(async () => edit("from mic, and more"));
+    expect(notSent()).toBeNull();
   });
 
   test("text heard during a send waits until the composer is free", async () => {
@@ -1096,7 +1109,7 @@ describe("composer dictation", () => {
     });
     await act(async () => {
       mounted?.container
-        .querySelector<HTMLButtonElement>("[aria-label='Stop and transcribe']")
+        .querySelector<HTMLButtonElement>("[aria-label='Done, add to message']")
         ?.click();
       await settle();
     });

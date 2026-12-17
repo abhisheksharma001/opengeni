@@ -59,8 +59,14 @@ export interface NativeVoiceInput {
   savedTranscript?: string | null;
   /** Put the kept dictation's text into the draft. */
   insertSaved?(): void;
+  /**
+   * The draft exactly as the last dictation left it, once its text went in;
+   * null before any. While the draft still reads the same, the dictated text
+   * has not been sent or edited.
+   */
+  insertedDraft?: string | null;
   start(): void;
-  /** Stop, transcribe and append the text to the draft. */
+  /** Finish, transcribe and append the text to the draft (nothing is sent). */
   stop(): void;
   /** Throw the current dictation away (recording or saved). */
   cancel(): void;
@@ -147,6 +153,7 @@ export function useNativeVoiceInput(input: {
   const [durationSeconds, setDurationSeconds] = useState(0);
   const [level, setLevel] = useState<number | null>(null);
   const [hasSavedRecording, setHasSavedRecording] = useState(false);
+  const [insertedDraft, setInsertedDraft] = useState<string | null>(null);
   const generation = useRef(0);
   const statusRef = useRef<NativeVoiceInputStatus>("idle");
   const segments = useRef<Segment[]>([]);
@@ -213,7 +220,9 @@ export function useNativeVoiceInput(input: {
           .map((segment) => segment.text?.trim() ?? "")
           .filter(Boolean)
           .join(" ");
-        latest.current.setValue(appendDictation(latest.current.getValue(), text));
+        const next = appendDictation(latest.current.getValue(), text);
+        latest.current.setValue(next);
+        setInsertedDraft(next);
         discardAll();
         update("idle");
       } catch (cause) {
@@ -376,6 +385,7 @@ export function useNativeVoiceInput(input: {
     level,
     maxDurationSeconds: null,
     hasSavedRecording,
+    insertedDraft,
     start,
     stop: () => void finish(),
     cancel,

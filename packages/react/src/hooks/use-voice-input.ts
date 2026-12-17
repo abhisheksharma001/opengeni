@@ -155,8 +155,14 @@ export type UseVoiceInputResult = {
   microphoneSilent: boolean;
   /** The microphone being recorded, as the device names it; null when unknown. */
   microphoneLabel: string | null;
+  /**
+   * The draft exactly as the last dictation left it, once its text went in;
+   * null before any. While the draft still reads the same, the dictated
+   * text has not been sent or edited.
+   */
+  insertedDraft: string | null;
   start: () => Promise<boolean>;
-  /** Stop capture, then transcribe into the draft. */
+  /** Finish capture, then transcribe into the draft (nothing is sent). */
   stop: () => void;
   /** Transcribe a saved dictation again, or keep waiting for one still being heard. */
   retry: () => void;
@@ -311,6 +317,7 @@ export function useVoiceInput(options: UseVoiceInputOptions): UseVoiceInputResul
   const [savedTranscript, setSavedTranscript] = useState<string | null>(null);
   const [held, setHeld] = useState(false);
   const [microphoneSilent, setMicrophoneSilent] = useState(false);
+  const [insertedDraft, setInsertedDraft] = useState<string | null>(null);
   const [microphoneLabel, setMicrophoneLabel] = useState<string | null>(null);
   const microphoneSilentRef = useRef(false);
   const errorRef = useRef<string | null>(null);
@@ -444,7 +451,9 @@ export function useVoiceInput(options: UseVoiceInputOptions): UseVoiceInputResul
 
   const insertText = useCallback((text: string) => {
     const { setValue: write, focusInput: focus } = latest.current;
-    write(appendFinalTranscript(latest.current.value, text));
+    const next = appendFinalTranscript(latest.current.value, text);
+    write(next);
+    setInsertedDraft(next);
     focus();
   }, []);
 
@@ -1244,6 +1253,7 @@ export function useVoiceInput(options: UseVoiceInputOptions): UseVoiceInputResul
     level,
     microphoneSilent: status === "recording" && microphoneSilent,
     microphoneLabel,
+    insertedDraft,
     start,
     stop,
     retry,

@@ -29,6 +29,7 @@ const demoInputs = {
   workbenchEmbed: resolve(__dirname, "workbench-embed.html"),
   terminal: resolve(__dirname, "terminal.html"),
   transcription: resolve(__dirname, "transcription.html"),
+  runControls: resolve(__dirname, "run-controls.html"),
   realtime: resolve(__dirname, "realtime.html"),
   editableArtifacts: resolve(__dirname, "editable-artifacts.html"),
   artifactViewer: resolve(__dirname, "artifact-viewer.html"),

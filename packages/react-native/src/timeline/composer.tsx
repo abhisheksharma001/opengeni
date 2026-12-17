@@ -291,6 +291,14 @@ export function SessionComposer(props: SessionComposerProps) {
     (voice.status === "recording" ||
       voice.status === "requesting-permission" ||
       voice.status === "transcribing");
+  // Dictated text waits in the field until it is sent: say so until it is
+  // sent or edited, so nobody takes it for a message the agent already has.
+  const dictationNotSent =
+    voice !== undefined &&
+    voice.status === "idle" &&
+    voice.insertedDraft != null &&
+    props.value === voice.insertedDraft &&
+    props.value.trim().length > 0;
   const attach = props.renderLeading ? (
     props.renderLeading()
   ) : props.onAttach ? (
@@ -303,6 +311,7 @@ export function SessionComposer(props: SessionComposerProps) {
         {voice ? (
           <ToolbarButton icon="mic" accessibilityLabel={m.dictate} onPress={voice.start} />
         ) : null}
+        {dictationNotSent ? <DictationNotSent /> : null}
       </>
     ) : null;
   // On Android every control's hit frame is a whole 48 dp box, 8 dp from its
@@ -862,8 +871,31 @@ function SavedRecordingStrip({ voice }: { voice: NativeVoiceInput }) {
 
 /**
  * Dictation in progress, in place of the field: cancel, a live level meter with
- * the elapsed time, and stop (which transcribes into the draft).
+ * the elapsed time, and Done (a check: it transcribes into the draft and sends
+ * nothing).
  */
+/** Beside the microphone while dictated text sits in the field unsent and unedited. */
+function DictationNotSent() {
+  const t = useOpenGeniText();
+  const theme = useNativeTimelineTheme();
+  const c = theme.colors;
+  return (
+    <View
+      accessible
+      accessibilityLiveRegion="polite"
+      testID="dictation-not-sent"
+      style={{ flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 4 }}
+    >
+      <View
+        style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c["status-waiting"] }}
+      />
+      <Text style={{ ...fontStyle(theme), fontSize: theme.size.xs, color: c["fg-subtle"] }}>
+        {t("composerTranscriptionControl.notSentYet")}
+      </Text>
+    </View>
+  );
+}
+
 function VoiceStrip({ voice }: { voice: NativeVoiceInput }) {
   const t = useOpenGeniText();
   const theme = useNativeTimelineTheme();

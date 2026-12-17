@@ -185,7 +185,7 @@ describe("ordinary session Codex realtime control", () => {
     });
     expect(menu()?.textContent).toContain("Resume audio");
     expect(menu()?.textContent).toContain("Retry connection");
-    expect(menu()?.textContent).toContain("End voice conversation");
+    expect(menu()?.textContent).toContain("End call");
     expectNoNames();
 
     for (const mode of ["split", "split-desktop"] as const) {
@@ -756,11 +756,18 @@ describe("ordinary session Codex realtime control", () => {
         />,
       );
     });
-    const stop = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="End voice conversation"]',
-    );
+    const stop = container.querySelector<HTMLButtonElement>('button[aria-label="End call"]');
     expect(container.querySelector('[role="status"]')?.textContent).toContain("Listening");
-    expect(stop?.className).toContain("bg-og-primary");
+    // Hanging up is red and says so in words, with a phone, never the primary
+    // fill and square that the composer's Stop uses.
+    expect(stop?.className).toContain("bg-og-danger-fill");
+    expect(stop?.className).not.toContain("bg-og-primary");
+    expect(stop?.textContent).toBe("End call");
+    expect(stop?.querySelector("svg.lucide-phone-off")).not.toBeNull();
+    expect(stop?.querySelector("svg.lucide-square")).toBeNull();
+    // The call's own controls sit together, apart from the composer's Stop.
+    expect(region?.hasAttribute("data-call-open")).toBe(true);
+    expect(region?.contains(stop ?? null)).toBe(true);
     const muteCluster = container.querySelector('[data-testid="realtime-mute-controls"]');
     expect(muteCluster).not.toBeNull();
     expect(muteCluster?.className).not.toContain("max-sm:hidden");
@@ -817,7 +824,7 @@ describe("ordinary session Codex realtime control", () => {
       container
         .querySelector('[data-testid="realtime-primary-action"]')
         ?.getAttribute("aria-label"),
-    ).toBe("End voice conversation");
+    ).toBe("End call");
     await render("no_input_audio", true);
     expect(note()).toBeNull();
     await render("output_silent");
@@ -2606,7 +2613,7 @@ describe("voice replies in an open chat", () => {
       expect(transcripts).toContain("Loud and clear.");
       expect(playing).toContain(provider.replyStream);
       expect(container.querySelector('[data-testid="realtime-audio-blocked"]')).toBeNull();
-      expect(primary()?.getAttribute("aria-label")).toBe("End voice conversation");
+      expect(primary()?.getAttribute("aria-label")).toBe("End call");
     } finally {
       play.mockRestore();
     }

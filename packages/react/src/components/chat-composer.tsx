@@ -239,7 +239,7 @@ export function ChatComposer({
               </div>
             ) : null}
             <Input {...inputProps} placeholder={placeholder} autoFocus={autoFocus} />
-            {controller.confirmState ? (
+            {controller.confirmState || controller.stopConfirmation ? (
               <Confirmation />
             ) : footer !== undefined ? (
               footer

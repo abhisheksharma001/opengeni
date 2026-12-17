@@ -10,6 +10,7 @@ import type {
   WorkspaceTranscriptionPolicy,
 } from "@opengeni/sdk";
 import {
+  CheckIcon,
   ClipboardPasteIcon,
   LoaderCircleIcon,
   MicIcon,
@@ -57,7 +58,10 @@ const Tip = /* @__PURE__ */ forwardRef<HTMLButtonElement, { tip: string; childre
 
 export type ComposerTranscriptionMessages = {
   start: string;
+  /** Name of the button that finishes a dictation and puts its text in the box (nothing is sent). */
   stop: string;
+  /** Visible label of that button. */
+  done?: string | undefined;
   cancel: string;
   retry: string;
   /** Transcribe a recording that was stopped without transcribing or recovered. */
@@ -96,12 +100,15 @@ export type ComposerTranscriptionMessages = {
   errorNoSpeech: string;
   /** While recording: the microphone sends no sound at all. */
   microphoneSilent: string;
+  /** Beside the microphone while dictated text sits in the box unsent and unedited. */
+  notSent?: string | undefined;
   errorUnknown: string;
 };
 
 const defaultMessages = (t: OpenGeniText): ComposerTranscriptionMessages => ({
   start: t("composerTranscriptionControl.startVoiceInput"),
   stop: t("composerTranscriptionControl.stopAndTranscribe"),
+  done: t("composerTranscriptionControl.done"),
   cancel: t("composerTranscriptionControl.discardDictation"),
   retry: t("composerTranscriptionControl.retryVoiceInput"),
   transcribeSaved: t("composerTranscriptionControl.transcribeSavedRecording"),
@@ -311,6 +318,13 @@ export function ComposerTranscriptionControl({
   }
 
   const needsAttention = !capturing && (recoverable || (status === "error" && !!errorMessage));
+  // Dictated text waits in the box until the person sends it: say so until
+  // they send or edit it, so nobody takes it for a message the agent has.
+  const dictationNotSent =
+    status === "idle" &&
+    transcription.insertedDraft !== null &&
+    composer.value === transcription.insertedDraft &&
+    composer.value.trim().length > 0;
   useComposerFooterSignal("transcription-capturing", !suppressed && capturing);
   useComposerFooterSignal("transcription-attention", !suppressed && needsAttention);
 
@@ -335,6 +349,16 @@ export function ComposerTranscriptionControl({
           data-transcription-attention={needsAttention ? "" : undefined}
         >
           <span className="inline-flex min-w-0 items-center gap-1.5">
+            {dictationNotSent ? (
+              <span
+                data-testid="dictation-not-sent"
+                role="status"
+                className="og-dictation-not-sent inline-flex min-w-0 items-center gap-1 whitespace-nowrap text-og-xs text-og-fg-subtle"
+              >
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-og-status-waiting" />
+                {messages.notSent ?? t("composerTranscriptionControl.notSentYet")}
+              </span>
+            ) : null}
             <AnimatePresence mode="popLayout" initial={false}>
               {recoverable ? (
                 <motion.span
@@ -470,17 +494,24 @@ export function ComposerTranscriptionControl({
                         </button>
                       </Tip>
                       <Tip tip={messages.stop}>
+                        {/* Finishing a dictation only puts its text in the box: a
+                            labelled check, never a square that reads as Stop. */}
                         <button
                           type="button"
+                          data-og-dictation-done=""
                           onClick={() => transcription.stop()}
                           aria-label={messages.stop}
                           className={cn(
-                            "inline-flex size-7 shrink-0 items-center justify-center rounded-og-sm",
-                            "border border-og-primary-border bg-og-primary text-og-primary-fg hover:bg-og-primary-hover",
-                            "transition-colors duration-150 motion-reduce:transition-none pointer-coarse:size-11",
+                            "inline-flex h-7 shrink-0 items-center gap-1 rounded-og-sm px-2",
+                            "bg-og-accent text-og-xs font-medium text-og-accent-fg hover:bg-og-accent/85",
+                            "outline-hidden focus-visible:ring-2 focus-visible:ring-og-accent/45",
+                            "transition-colors duration-150 motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:px-3",
                           )}
                         >
-                          <SquareIcon className="size-2.5 fill-current" />
+                          <CheckIcon className="size-3.5" strokeWidth={2.5} aria-hidden />
+                          <span aria-hidden>
+                            {messages.done ?? t("composerTranscriptionControl.done")}
+                          </span>
                         </button>
                       </Tip>
                     </>
