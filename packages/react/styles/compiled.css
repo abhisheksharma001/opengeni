@@ -6314,6 +6314,16 @@
       }
     }
   }
+:where(.og-root).group-hover\/og-dictation-done\:bg-og-accent\/85,:where(.og-root) .group-hover\/og-dictation-done\:bg-og-accent\/85 {
+    &:is(:where(.group\/og-dictation-done):hover *) {
+      @media (hover: hover) {
+        background-color: var(--og-color-accent);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--og-color-accent) 85%, transparent);
+        }
+      }
+    }
+  }
 :where(.og-root).group-hover\/option\:border-og-fg-muted,:where(.og-root) .group-hover\/option\:border-og-fg-muted {
     &:is(:where(.group\/option):hover *) {
       @media (hover: hover) {
@@ -6477,6 +6487,20 @@
       background-color: var(--og-color-accent);
       @supports (color: color-mix(in lab, red, red)) {
         background-color: color-mix(in oklab, var(--og-color-accent) 70%, transparent);
+      }
+    }
+  }
+:where(.og-root).group-focus-visible\/og-dictation-done\:ring-2,:where(.og-root) .group-focus-visible\/og-dictation-done\:ring-2 {
+    &:is(:where(.group\/og-dictation-done):focus-visible *) {
+      --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+:where(.og-root).group-focus-visible\/og-dictation-done\:ring-og-accent\/45,:where(.og-root) .group-focus-visible\/og-dictation-done\:ring-og-accent\/45 {
+    &:is(:where(.group\/og-dictation-done):focus-visible *) {
+      --tw-ring-color: var(--og-color-accent);
+      @supports (color: color-mix(in lab, red, red)) {
+        --tw-ring-color: color-mix(in oklab, var(--og-color-accent) 45%, transparent);
       }
     }
   }
@@ -7667,16 +7691,6 @@
         background-color: var(--og-color-accent);
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--og-color-accent) 20%, transparent);
-        }
-      }
-    }
-  }
-:where(.og-root).hover\:bg-og-accent\/85,:where(.og-root) .hover\:bg-og-accent\/85 {
-    &:hover {
-      @media (hover: hover) {
-        background-color: var(--og-color-accent);
-        @supports (color: color-mix(in lab, red, red)) {
-          background-color: color-mix(in oklab, var(--og-color-accent) 85%, transparent);
         }
       }
     }
@@ -11636,6 +11650,11 @@
 :where(.og-root).pointer-coarse\:px-2,:where(.og-root) .pointer-coarse\:px-2 {
     @media (pointer: coarse) {
       padding-inline: calc(var(--spacing) * 2);
+    }
+  }
+:where(.og-root).pointer-coarse\:px-2\.5,:where(.og-root) .pointer-coarse\:px-2\.5 {
+    @media (pointer: coarse) {
+      padding-inline: calc(var(--spacing) * 2.5);
     }
   }
 :where(.og-root).pointer-coarse\:px-3,:where(.og-root) .pointer-coarse\:px-3 {
