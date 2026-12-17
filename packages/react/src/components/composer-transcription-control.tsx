@@ -501,16 +501,24 @@ export function ComposerTranscriptionControl({
                           data-og-dictation-done=""
                           onClick={() => transcription.stop()}
                           aria-label={messages.stop}
+                          // A whole touch target on coarse pointers; the visible
+                          // pill stays inside the strip like on desktop.
                           className={cn(
-                            "inline-flex h-7 shrink-0 items-center gap-1 rounded-og-sm px-2",
-                            "bg-og-accent text-og-xs font-medium text-og-accent-fg hover:bg-og-accent/85",
-                            "outline-hidden focus-visible:ring-2 focus-visible:ring-og-accent/45",
-                            "transition-colors duration-150 motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:px-3",
+                            "group/og-dictation-done inline-flex h-7 shrink-0 items-center outline-hidden",
+                            "pointer-coarse:h-11",
                           )}
                         >
-                          <CheckIcon className="size-3.5" strokeWidth={2.5} aria-hidden />
-                          <span aria-hidden>
-                            {messages.done ?? t("composerTranscriptionControl.done")}
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "inline-flex h-7 items-center gap-1 rounded-og-sm px-2",
+                              "bg-og-accent text-og-xs font-medium text-og-accent-fg group-hover/og-dictation-done:bg-og-accent/85",
+                              "group-focus-visible/og-dictation-done:ring-2 group-focus-visible/og-dictation-done:ring-og-accent/45",
+                              "transition-colors duration-150 motion-reduce:transition-none pointer-coarse:h-8 pointer-coarse:px-2.5",
+                            )}
+                          >
+                            <CheckIcon className="size-3.5" strokeWidth={2.5} />
+                            <span>{messages.done ?? t("composerTranscriptionControl.done")}</span>
                           </span>
                         </button>
                       </Tip>

@@ -1764,7 +1764,9 @@ function RealtimeComposerGlow(props: { phase: RealtimeVisualPhase; reduceMotion:
                 }
           }
           className={cn(
-            "pointer-events-none absolute -inset-px z-[1] rounded-og-lg ring-1 ring-inset shadow-og-glow",
+            // The composer's own radius, so the glow lies on its border as one
+            // ring rather than a second, differently rounded box.
+            "pointer-events-none absolute -inset-px z-[1] rounded-og-composer ring-1 ring-inset shadow-og-glow",
             props.phase === "speaking"
               ? "ring-og-status-running/50"
               : props.phase === "blocked" || props.phase === "error"
